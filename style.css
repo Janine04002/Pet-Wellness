@@ -1,0 +1,122 @@
+body {
+    background-color : #FCE8EF;
+    font-family: Arial, sans-serif;
+    color: #2d4739;
+    margin: 30px;
+
+}
+
+    h1 {
+        color: #387a59;
+        text-align: center;
+
+    }
+    
+    h2 {
+        color: #387a59;
+    }
+
+    p {
+        font-size: 18px;
+        line-height: 1.6;
+    }
+
+Nav {
+    display:flex;
+    justify-content: center;
+    gap:15px;
+    flex-wrap: wrap;
+    margin-bottom: 30px;
+}
+
+nav a {
+    background-color: white;
+    color: #387a59;
+    padding: 12px 18px;
+    text-decoration: none;
+    border-radius: 10px;
+    font-weight: bold;
+}
+
+nav a:hover {
+    background-color: #f8c8dc;
+}
+
+#profiles {
+    Background-color: white;
+    padding: 25px;
+    border-radius: 15px;
+    margin-top: 30 px;
+    max-width: 500px;
+}
+
+#profiles label {
+    display: block;
+    margin-top: 15px;
+    font-weight: bold;
+}
+
+#profiles input,
+#prfiles select{
+    display: block;
+    width:100%;
+    box-sizing: border-box;
+    padding: 10px;
+    margin-top:5px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+}
+
+#profiles button {
+    background-color: #387a59;
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    margin-top: 20px;
+    cursor: pointer;
+}
+
+#profiles button:hover {
+    background-color: #285c42;
+}
+
+#feeding, #medication, #appointments {
+    Background-color: white;
+    padding: 25px;
+    border-radius: 15px;
+    margin-top: 30 px;
+    max-width: 500px;
+}
+
+#feeding label, #medication label, #appointments label {
+    display: block;
+    margin-top: 15px;
+    font-weight: bold;
+}
+
+#feeding input, #medication input, #appointments input {
+    display: block;
+    width:100%;
+    box-sizing: border-box;
+    padding: 10px;
+    margin-top:5px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+}
+
+#feeding button, #medication button, #appointments button {
+    background-color: #387a59;
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    margin-top: 20px;
+    cursor: pointer;
+}
+
+#feeding button:hover, #medication button:hover, #appointments button:hover {
+    background-color: #285c42;
+}
+
+
