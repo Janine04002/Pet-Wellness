@@ -1,0 +1,197 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pet Profiles | Pet Wellness</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="profiles.html">Pet Profiles</a>
+        <a href="feeding.html">Feeding Schedule</a>
+        <a href="medication.html">Medication</a>
+        <a href="appointments.html">Appointments</a>
+    </nav>
+
+    <section id="profiles">
+                    <h2>Pet Profiles</h2>
+                    <p>Add your pet's information below.</p>
+<div class="page-layout">
+                    <form id="petForm">
+                        <label for="petName">Pet Name:</label>
+                        <input type="text" id="petName" name="petName">
+
+                        <label for="petType">Pet Type:</label>
+                        <select id="petType" name="petType">
+                            <option>Dog</option>
+                            <option>Cat</option>
+                            <option>Other</option>
+                            </select>
+                        <label for="petAge">Pet Age</label>
+                        <input type="number"
+                        id="petAge" name="petAge" min="0">
+                        <label for="petBreed">Breed:</label>
+                        <input type="text" id="petBreed" name="petBreed">
+                        <button type="submit">Add pet</button>
+                        </form>
+
+<div class="saved-section">
+    <h3>Saved Pets</h3>
+    <div id="petList"></div>
+</div>
+
+</div>
+</section>
+<footer class="site-footer">
+    <p>🐾 Pet Wellness | Keeping Pets and Owners Happy </p>
+    <p>&copy; 2026 Pet Wellness. All rights reserved.</p>
+</footer>  
+<script>
+const petForm = document.getElementById("petForm");
+
+petForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const pet = {
+        petName: document.getElementById("petName").value,
+        petType: document.getElementById("petType").value,
+        petAge: Number(document.getElementById("petAge").value),
+        petBreed: document.getElementById("petBreed").value
+    };
+
+    try {
+        const response = await fetch("/api/pets", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(pet)
+        });
+
+        if (response.ok) {
+            alert("Pet saved successfully!");
+            petForm.reset();
+            loadPets();
+        } else {
+            alert("Error saving pet");
+        }
+    } catch (error) {
+        alert("Unable to connect to server");
+    }
+});
+async function loadPets() {
+    const response = await fetch("/api/pets");
+    const pets = await response.json();
+
+    const petList = document.getElementById("petList");
+    petList.innerHTML = "";
+
+    pets.forEach(pet => {
+    const item = document.createElement("div");
+    item.className = "pet-card";
+
+    const name = document.createElement("h3");
+    name.textContent = pet.petName;
+
+    const details = document.createElement("p");
+    details.textContent = pet.petType + " - " +
+        pet.petAge + " years old";
+
+    const breed = document.createElement("p");
+    breed.textContent = "Breed: " + pet.petBreed;
+
+    const buttons = document.createElement("div");
+    buttons.className = "pet-buttons";
+
+    const updateButton = document.createElement("button");
+    updateButton.textContent = "Edit Profile";
+    updateButton.className = "edit-btn";
+    updateButton.onclick = () => updatePet(pet);
+
+    const deleteButton = document.createElement("button");
+    deleteButton.textContent = "Delete";
+    deleteButton.className = "delete-btn";
+    deleteButton.onclick = () => deletePet(pet._id);
+
+    buttons.appendChild(updateButton);
+    buttons.appendChild(deleteButton);
+
+    item.appendChild(name);
+    item.appendChild(details);
+    item.appendChild(breed);
+    item.appendChild(buttons);
+
+    petList.appendChild(item);
+});
+}
+async function deletePet(id) {
+    if (!confirm("Are you sure you want to delete this pet?")) {
+        return;
+    }
+
+    try {
+        const response = await fetch("/api/pets/" + id, {
+            method: "DELETE"
+        });
+
+        if (response.ok) {
+            alert("Pet deleted successfully!");
+            loadPets();
+        } else {
+            alert("Error deleting pet");
+        }
+    } catch (error) {
+        alert("Unable to connect to server");
+    }
+}
+async function updatePet(pet) {
+    const petName = prompt("Enter pet name:", pet.petName);
+    if (petName === null) return;
+
+    const petType = prompt("Enter pet type:", pet.petType);
+    if (petType === null) return;
+
+    const petAge = prompt("Enter pet age:", pet.petAge);
+    if (petAge === null) return;
+
+    const petBreed = prompt("Enter pet breed:", pet.petBreed);
+    if (petBreed === null) return;
+
+    if (!petName.trim() || !petType.trim() ||
+        !petBreed.trim() || !petAge.trim() ||
+        !Number.isInteger(Number(petAge)) ||
+        Number(petAge) < 0) {
+        alert("Please enter valid pet information.");
+        return;
+    }
+
+    try {
+        const response = await fetch("/api/pets/" + pet._id, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                petName: petName,
+                petType: petType,
+                petAge: Number(petAge),
+                petBreed: petBreed
+            })
+        });
+
+        if (response.ok) {
+            alert("Pet updated successfully!");
+            loadPets();
+        } else {
+            alert("Error updating pet");
+        }
+    } catch (error) {
+        alert("Unable to connect to server");
+    }
+}
+loadPets();
+</script>
+</body>
+</html>

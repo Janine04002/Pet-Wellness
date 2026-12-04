@@ -7,95 +7,84 @@
                 <link rel="stylesheet" href="style.css">
             </head>
             <body>
-                <Nav>
-                    <a href="#home">Home</a>
-                    <a href="#profiles">Pet Profiles</a>
-                    <a href="#feeding">Feeding Schedule</a>
-                    <a href="#medication">Medication</a>
-                    <a href="#appointments">appointments</a>
-                </Nav>
-                <h1>Welcome to Pet Wellness!</h1>
-                <p>Helping pet owners keep their pets happy, healthy, and organized.</p>
-                <h2>Pet Care Dashboard</h2>
-                <p>Manage pet profiles, feeding schedules, medication reminders, and vet appointments.</p>
-                <section id="profiles">
-                    <h2>Pet Profiles</h2>
-                    <p>Add your pet's information below.</p>
+               <nav>
+    <a href="index.html">Home</a>
+    <a href="profiles.html">Pet Profiles</a>
+    <a href="feeding.html">Feeding Schedule</a>
+    <a href="medication.html">Medication</a>
+    <a href="appointments.html">Appointments</a>
+</nav>
+               <div class="home-intro">
+    <h1>Welcome to Pet Wellness!</h1>
+    <img src="Photos/Animals.jpg" alt="Different Types of Pets" class="welcome-image">
+    <p>Helping pet owners keep their pets happy, healthy, and organized.</p>
 
-                    <form>
-                        <label for="petName">Pet Name:</label>
-                        <input type="text" id="petName" name="petName">
+    <h2>Pet Care Dashboard</h2>
+    <p>Manage pet profiles, feeding schedules, medication reminders, and vet appointments.</p>
+</div>
+               <div class="dashboard">
 
-                        <label for="petType">Pet Type:</label>
-                        <select id="petType" name="petType">
-                            <option>Dog</option>
-                            <option>Cat</option>
-                            <option>Other</option>
-                            </select>
-                        <label for="petAge">Pet Age</label>
-                        <input type="number"
-                        id="petAge" name="pet Age" min="0">
-                        <label for="petBreed">Breed:</label>
-                        <input type="text" id="petBreed" name="petBreed">
-                        <button type="button">Add pet</button>
-                        </form>
-                        </section>
+    <div class="dashboard-card">
+        <h3>🐾 Total Pets</h3>
+        <h2 id="petCount">0</h2>
+        <a href="profiles.html">View Pets</a>
+    </div>
 
-                        <section id="feeding">
-                            <h2>Feeding Schedule</h2>
-                            <p>keep track of your pet's feeding times.</p>
-                            <form>
-                                <label for="feedingPet">Pet Name:</label>
-                                <input type="text" id="feedingPet">
+    <div class="dashboard-card">
+        <h3>🍽️ Feeding Schedules</h3>
+        <h2 id="feedingCount">0</h2>
+        <a href="feeding.html">View Schedules</a>
+    </div>
 
-                                <lable for="feedingTime">Feeding Time:</lable>
-                                <input type="time" id="feedingTime">
+    <div class="dashboard-card">
+        <h3>💊 Medication Reminders</h3>
+        <h2 id="medicationCount">0</h2>
+        <a href="medication.html">View Medication</a>
+    </div>
 
-                                <label for="foodType">Food Type:</label>
-                                <input type="text" id="foodType">
-                                <button type="button">Add Feeding Schedule</button>
-                        </form>
-                        </section>
+    <div class="dashboard-card">
+        <h3>📅 Vet Appointments</h3>
+        <h2 id="appointmentCount">0</h2>
+        <a href="appointments.html">View Appointments</a>
+    </div>
 
-                         <section id="medication">
-                            <h2>Medication Reminders</h2>
-                            <p>keep track of your pet's medications.</p>
-                            <form>
-                                <label for="medPet">Pet Name:</label>
-                                <input type="text" id="medPet">
+</div> 
 
-                                <lable for="medName">Medication Name:</lable>
-                                <input type="text" id="medName">
+<div class="about-pets">
+    <h2>🐾 About Pet Wellness</h2>
+    <p>Pet Wellness makes caring for your pets easier by keeping all their important information in one place. This website will help owners stay organized and keep track of their pet's everyday needs.</p>
+</div>    
+<footer class="site-footer">
+    <p>🐾 Pet Wellness | Keeping Pets and Owners Happy </p>
+    <p>&copy; 2026 Pet Wellness. All rights reserved.</p>
+</footer>                                      
+<script>
+async function loadDashboard() {
+    const items = [
+        ["petCount", "/api/pets"],
+        ["feedingCount", "/api/feeding"],
+        ["medicationCount", "/api/medication"],
+        ["appointmentCount", "/api/appointments"]
+    ];
 
-                                <label for="medDose">Dosage:</label>
-                                <input type="text" id="medDose">
-                                
-                                <label for="medTime">Mdeication Time:</label>
-                                <input type="time" id="medTime">
-                                <button type="button">Add Medication</button>
-                        </form>
-                        </section>
+    for (const [id, url] of items) {
+        try {
+            const response = await fetch(url);
 
-                        <section id="appointments">
-                            <h2>Vet Appointments</h2>
-                            <p>keep track of your pet's upcoming vet visits.</p>
-                        
-                                <label>Pet Name:</label>
-                                <input type="text">
+            if (!response.ok) {
+                throw new Error("Unable to load data");
+            }
 
-                                <lable>Appointment Date:</lable>
-                                <input type="date">
+            const data = await response.json();
+            document.getElementById(id).textContent = data.length;
+        } catch (error) {
+            document.getElementById(id).textContent = "N/A";
+            console.error(error);
+        }
+    }
+}
 
-                                <label>Appointment Time</label>
-                                <input type="time">
-                                
-                                <label>Vet or Clinic Name:</label>
-                                <input type="text">
-                                <button type="button">Add Appointment</button>
-                        
-                        </section>
-
-
-
+loadDashboard();
+</script>
             </body>
 </html>

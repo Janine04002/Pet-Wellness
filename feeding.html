@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feeding Schedule | Pet Wellness</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="profiles.html">Pet Profiles</a>
+        <a href="feeding.html">Feeding Schedule</a>
+        <a href="medication.html">Medication</a>
+        <a href="appointments.html">Appointments</a>
+    </nav>
+
+      <section id="feeding">
+    <h2>Feeding Schedule</h2>
+    <p>Keep track of your pet's feeding times.</p>
+
+    <div class="feeding-layout">
+
+        <form id="feedingForm">
+            <label for="feedingPet">Pet Name:</label>
+            <select id="feedingPet" required>
+    <option value="">Select a Pet</option>
+</select>
+            <label for="feedingTime">Feeding Time:</label>
+            <input type="time" id="feedingTime">
+
+            <label for="foodType">Food Type:</label>
+            <input type="text" id="foodType">
+
+            <button type="submit">Add Feeding Schedule</button>
+        </form>
+
+        <div class="saved-feeding">
+            <h3>Saved Feeding Schedules</h3>
+            <div id="feedingList"></div>
+        </div>
+
+    </div>
+</section>
+<footer class="site-footer">
+    <p>🐾 Pet Wellness | Keeping Pets and Owners Happy </p>
+    <p>&copy; 2026 Pet Wellness. All rights reserved.</p>
+</footer>  
+<script>
+const feedingForm = document.getElementById("feedingForm");
+
+feedingForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const feeding = {
+        petName: document.getElementById("feedingPet").value,
+        feedingTime: document.getElementById("feedingTime").value,
+        foodType: document.getElementById("foodType").value
+    };
+
+    try {
+        const response = await fetch("/api/feeding", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(feeding)
+        });
+
+        if (response.ok) {
+            alert("Feeding schedule saved successfully!");
+            feedingForm.reset();
+            loadFeeding();
+        } else {
+            alert("Error saving feeding schedule");
+        }
+    } catch (error) {
+        alert("Unable to connect to server");
+    }
+});
+async function loadFeeding() {
+    const response = await fetch("/api/feeding");
+    const schedules = await response.json();
+
+    const feedingList = document.getElementById("feedingList");
+    feedingList.innerHTML = "";
+
+    schedules.forEach(schedule => {
+        const item = document.createElement("div");
+        item.className = "pet-card";
+
+        const [hours, minutes] = schedule.feedingTime.split(":");
+const ampm = Number(hours) >= 12 ? "PM" : "AM";
+const formattedTime = (Number(hours) % 12 || 12) 
+    + ":" + minutes + " " + ampm;
+
+const name = document.createElement("h3");
+name.textContent = schedule.petName;
+
+const time = document.createElement("p");
+time.textContent = "Feeding Time: " + formattedTime;
+
+const food = document.createElement("p");
+food.textContent = "Food Type: " + schedule.foodType;
+
+item.appendChild(name);
+item.appendChild(time);
+item.appendChild(food);
+const buttons = document.createElement("div");
+buttons.className = "pet-buttons";
+
+const editButton = document.createElement("button");
+editButton.textContent = "Edit Schedule";
+editButton.className = "edit-btn";
+editButton.onclick = () => updateFeeding(schedule);
+
+const deleteButton = document.createElement("button");
+deleteButton.textContent = "Delete";
+deleteButton.className = "delete-btn";
+deleteButton.onclick = () => deleteFeeding(schedule._id);
+
+buttons.appendChild(editButton);
+buttons.appendChild(deleteButton);
+
+item.appendChild(buttons);
+        feedingList.appendChild(item);
+    });
+}
+async function deleteFeeding(id) {
+    if (!confirm("Are you sure you want to delete this schedule?")) {
+        return;
+    }
+
+    try {
+        const response = await fetch("/api/feeding/" + id, {
+            method: "DELETE"
+        });
+
+        if (response.ok) {
+            alert("Feeding schedule deleted!");
+            loadFeeding();
+        } else {
+            alert("Error deleting schedule");
+        }
+    } catch (error) {
+        alert("Unable to connect to server");
+    }
+}
+loadFeeding();
+async function updateFeeding(schedule) {
+    const petName = prompt("Edit pet name:", schedule.petName);
+    if (!petName) return;
+
+    const feedingTime = prompt("Edit feeding time (HH:MM, 24-hour format):", schedule.feedingTime);
+    if (!feedingTime) return;
+
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(feedingTime)) {
+        alert("Please enter a valid time.");
+        return;
+    }
+
+    const foodType = prompt("Edit food type:", schedule.foodType);
+    if (!foodType) return;
+
+    try {
+        const response = await fetch("/api/feeding/" + schedule._id, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                petName,
+                feedingTime,
+                foodType
+            })
+        });
+
+        if (response.ok) {
+            alert("Feeding schedule updated!");
+            loadFeeding();
+        } else {
+            alert("Error updating schedule");
+        }
+    } catch (error) {
+        alert("Unable to connect to server");
+    }
+}
+async function loadPetNames() {
+    try {
+        const response = await fetch("/api/pets");
+        const pets = await response.json();
+        const dropdown = document.getElementById("feedingPet");
+
+        pets.forEach(pet => {
+            const option = document.createElement("option");
+            option.value = pet.petName;
+option.textContent = pet.petName;
+            dropdown.appendChild(option);
+        });
+    } catch (error) {
+        console.log("Error loading pets", error);
+    }
+}
+
+loadPetNames();
+</script>
+</body>
+</html>
